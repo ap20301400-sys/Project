@@ -137,14 +137,14 @@ class PartnerRequest(UserLink):
 
 
 class Friendship(UserLink):
-    # Отклонённые заявки в друзья не храним: view их просто удаляет.
+
 
     class Meta:
         verbose_name = 'Дружба'
         verbose_name_plural = 'Дружба'
         ordering = ['-created_at']
         constraints = [
-            # одна запись на пару, независимо от порядка: (A,B) и (B,A) считаются одной парой
+
             models.UniqueConstraint(
                 Least('from_user', 'to_user'),
                 Greatest('from_user', 'to_user'),

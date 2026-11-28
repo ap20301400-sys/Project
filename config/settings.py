@@ -125,5 +125,5 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
-# чтобы сообщения об ошибках имели красный цвет Bootstrap
+
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}

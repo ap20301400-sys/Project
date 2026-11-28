@@ -16,7 +16,7 @@ def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()          # профиль создастся сам, через сигнал
+            user = form.save()          
             login(request, user)
             messages.success(request, 'Регистрация прошла успешно. Добро пожаловать!')
             return redirect('home')
