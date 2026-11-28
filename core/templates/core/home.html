@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-5 bg-white rounded shadow-sm">
+    <h1 class="mb-3">StudyBuddy</h1>
+    <p class="lead">Платформа для поиска друзей и партнёров для совместной подготовки к экзаменам.</p>
+    {% if user.is_authenticated %}
+        <p>Вы вошли как <b>{{ user.username }}</b>.</p>
+    {% else %}
+        <a class="btn btn-primary" href="{% url 'register' %}">Начать</a>
+        <a class="btn btn-outline-primary" href="{% url 'login' %}">Войти</a>
+    {% endif %}
+</div>
+{% endblock %}
