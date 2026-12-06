@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление занятия{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h2 class="h5">Удалить занятие?</h2>
+                <p>«{{ session.topic }}», {{ session.start_time|date:"d.m.Y, H:i" }}.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Да, удалить</button>
+                    <a href="{% url 'study_sessions' %}" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

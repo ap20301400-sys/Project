@@ -95,9 +95,6 @@ class StudyRequest(models.Model):
 
 
 class UserLink(models.Model):
-    """Абстрактная основа: «один пользователь предлагает что-то другому».
-    Своей таблицы не создаёт, от неё наследуются PartnerRequest и Friendship."""
-
     STATUS_CHOICES = [
         ('pending', 'Ожидает ответа'),
         ('accepted', 'Принята'),
@@ -121,6 +118,8 @@ class UserLink(models.Model):
 class PartnerRequest(UserLink):
 
     study_request = models.ForeignKey(StudyRequest, on_delete=models.CASCADE, verbose_name='Запрос')
+    hidden_by_sender = models.BooleanField('Скрыта у отправителя', default=False)
+    hidden_by_recipient = models.BooleanField('Скрыта у адресата', default=False)
 
     class Meta:
         verbose_name = 'Заявка на подготовку'
@@ -137,8 +136,7 @@ class PartnerRequest(UserLink):
 
 
 class Friendship(UserLink):
-
-
+    chat_cleared_at = models.DateTimeField('Переписка очищена', null=True, blank=True)
     class Meta:
         verbose_name = 'Дружба'
         verbose_name_plural = 'Дружба'
@@ -162,6 +160,8 @@ class Message(models.Model):
     sender = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Отправитель')
     text = models.TextField('Сообщение')
     created_at = models.DateTimeField('Отправлено', auto_now_add=True)
+    delivered_at = models.DateTimeField('Доставлено', null=True, blank=True)
+    read_at = models.DateTimeField('Прочитано', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Сообщение'

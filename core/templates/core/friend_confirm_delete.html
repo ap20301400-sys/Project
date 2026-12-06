@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление из друзей{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h2 class="h5">Удалить из друзей?</h2>
+                <p>
+                    {{ other.profile.full_name|default:other.username }} исчезнет из вашего списка друзей.
+                    Вместе с дружбой удалится и вся переписка с этим человеком.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Да, удалить</button>
+                    <a href="{% url 'friends' %}" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

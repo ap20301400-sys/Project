@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Чат: {{ other.profile.full_name|default:other.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="{% url 'user_profile' other.pk %}" class="fw-bold text-decoration-none text-dark">
+                        {{ other.profile.full_name|default:other.username }}
+                    </a>
+                    <div class="text-muted small">{{ other.profile.city|default:"город не указан" }}</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                            data-confirm-action="{% url 'chat_clear' friendship.pk %}"
+                            data-confirm-title="Очистить переписку?"
+                            data-confirm-text="Все сообщения будут удалены и у вас, и у собеседника. Дружба сохранится."
+                            data-confirm-button="Да, очистить">Очистить чат</button>
+                    <a href="{% url 'chats' %}" class="btn btn-outline-secondary btn-sm">← Все чаты</a>
+                </div>
+            </div>
+
+            <div id="messages" class="card-body"
+                 style="height: 55vh; overflow-y: auto; background: #f8f9fa;"
+                 data-messages-url="{% url 'chat_messages' friendship.pk %}"
+                 data-send-url="{% url 'chat_send' friendship.pk %}">
+                <div id="empty-note" class="text-muted text-center small mt-3">
+                    Сообщений пока нет. Напишите первым!
+                </div>
+            </div>
+
+            <div class="card-footer bg-white">
+                <form id="chat-form" autocomplete="off">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <textarea id="chat-input" name="text" class="form-control" rows="1"
+                                  maxlength="{{ max_length }}"
+                                  placeholder="Сообщение (Enter: отправить, Shift+Enter: новая строка)"
+                                  style="resize: none; overflow-y: hidden;"></textarea>
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </div>
+                    <div id="chat-error" class="text-danger small mt-1"></div>
+                </form>
+            </div>
+
+        </div>
+        <div class="text-muted small mt-2">
+            ✓ отправлено &nbsp; ✓✓ доставлено &nbsp; <span style="color: #16a34a;">✓✓</span> прочитано
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'core/js/chat.js' %}"></script>
+{% endblock %}

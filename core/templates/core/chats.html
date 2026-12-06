@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Чаты{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3">Чаты</h2>
+
+{% for d in dialogs %}
+<a href="{% url 'chat' d.friendship.pk %}" class="text-decoration-none text-dark">
+    <div class="card shadow-sm mb-2 {% if d.friendship.unread %}border-primary{% endif %}">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div class="me-3">
+                <div class="fw-bold">{{ d.user.profile.full_name|default:d.user.username }}</div>
+                {% if d.friendship.last_text %}
+                    <div class="small {% if d.friendship.unread %}fw-semibold text-dark{% else %}text-muted{% endif %}">
+                        {% if d.mine_last %}Вы: {% endif %}{{ d.friendship.last_text|truncatechars:70 }}
+                    </div>
+                {% else %}
+                    <div class="text-muted small fst-italic">Сообщений пока нет. Напишите первым!</div>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                {% if d.friendship.last_time %}
+                    <div class="text-muted small text-nowrap">{{ d.friendship.last_time|date:"d.m H:i" }}</div>
+                {% endif %}
+                {% if d.friendship.unread %}
+                    <span class="badge bg-danger rounded-pill">{{ d.friendship.unread }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</a>
+{% empty %}
+<div class="alert alert-secondary">
+    Чатов пока нет: переписка доступна с друзьями.
+    Добавьте друзей в разделе <a href="{% url 'search' %}" class="alert-link">«Поиск»</a>.
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Занятия{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3">Ближайшие занятия</h2>
+
+{% for item in upcoming %}
+<div class="card shadow-sm mb-3 border-primary">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <h3 class="h5 mb-1">{{ item.session.topic }}</h3>
+                <div class="text-muted">
+                    {{ item.session.start_time|date:"d.m.Y, H:i" }} &middot; {{ item.subject }}
+                </div>
+                <div class="mt-1">
+                    Партнёр:
+                    <a href="{% url 'user_profile' item.partner.pk %}" class="text-decoration-none">
+                        {{ item.partner.profile.full_name|default:item.partner.username }}
+                    </a>
+                </div>
+                {% if item.session.link %}
+                <a href="{{ item.session.link }}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-success btn-sm mt-2">Открыть ссылку на звонок</a>
+                {% endif %}
+            </div>
+            {% if item.mine %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'session_edit' item.session.pk %}" class="btn btn-outline-primary btn-sm">Изменить</a>
+                <a href="{% url 'session_delete' item.session.pk %}" class="btn btn-outline-danger btn-sm"
+                   data-confirm-action="{% url 'session_delete' item.session.pk %}"
+                   data-confirm-title="Удалить занятие?"
+                   data-confirm-text="«{{ item.session.topic }}», {{ item.session.start_time|date:'d.m.Y, H:i' }}.">Удалить</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-secondary">Запланированных занятий пока нет.</div>
+{% endfor %}
+
+<h2 class="h4 mt-5 mb-3">Мои партнёры по подготовке</h2>
+{% for item in partnerships %}
+<div class="card shadow-sm mb-2">
+    <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <a href="{% url 'user_profile' item.partner.pk %}" class="fw-bold text-decoration-none text-dark">
+                {{ item.partner.profile.full_name|default:item.partner.username }}
+            </a>
+            <span class="text-muted">&middot; {{ item.subject }}</span>
+        </div>
+        <a href="{% url 'session_create' item.pr.pk %}" class="btn btn-primary btn-sm">Назначить занятие</a>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">
+    Занятия можно назначать только партнёрам, принявшим вашу заявку.
+    Найдите партнёра в разделе <a href="{% url 'search' %}" class="alert-link">«Поиск»</a>.
+</div>
+{% endfor %}
+
+{% if past %}
+<h2 class="h5 mt-5 mb-3 text-muted">Прошедшие занятия</h2>
+{% for item in past %}
+<div class="card mb-2 bg-light">
+    <div class="card-body py-2 d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            {{ item.session.topic }}
+            <span class="text-muted small">
+                &middot; {{ item.partner.profile.full_name|default:item.partner.username }}
+                &middot; {{ item.subject }}
+            </span>
+        </div>
+        <div class="text-muted small">{{ item.session.start_time|date:"d.m.Y, H:i" }}</div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

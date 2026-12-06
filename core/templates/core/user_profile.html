@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.full_name|default:other.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 mb-1">{{ profile.full_name|default:other.username }}</h2>
+                <span class="badge bg-primary mb-3">{{ profile.get_status_display }}</span>
+
+                <p class="mb-2"><b>Логин:</b> {{ other.username }}</p>
+                <p class="mb-2"><b>Город:</b> {{ profile.city|default:"не указан" }}</p>
+                <p class="mb-3"><b>О себе:</b><br>{{ profile.about|default:"не заполнено"|linebreaksbr }}</p>
+
+                <hr>
+
+                {% if state == 'friends' %}
+                    <span class="badge bg-success fs-6">✓ Вы друзья</span>
+                    <a href="{% url 'chat' friendship.pk %}" class="btn btn-primary btn-sm ms-2">Написать</a>
+                    <a href="{% url 'delete_friend' friendship.pk %}" class="btn btn-outline-danger btn-sm ms-2"
+                       data-confirm-action="{% url 'delete_friend' friendship.pk %}"
+                       data-confirm-title="Удалить из друзей?"
+                       data-confirm-text="{{ profile.full_name|default:other.username }} исчезнет из вашего списка друзей. Вместе с дружбой удалится вся переписка.">Удалить из друзей</a>
+                {% elif state == 'sent' %}
+                    <button type="button" class="btn btn-outline-secondary" disabled>Заявка в друзья отправлена</button>
+                    <form method="post" action="{% url 'cancel_friend_request' friendship.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-link btn-sm">Отозвать</button>
+                    </form>
+                {% elif state == 'incoming' %}
+                    <span class="me-2">Этот человек хочет добавить вас в друзья:</span>
+                    <form method="post" action="{% url 'respond_friend_request' friendship.pk 'accept' %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-success btn-sm">Принять</button>
+                    </form>
+                    <form method="post" action="{% url 'respond_friend_request' friendship.pk 'decline' %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Отклонить</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'send_friend_request' other.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-primary">Добавить в друзья</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

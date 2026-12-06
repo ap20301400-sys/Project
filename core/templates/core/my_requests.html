@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои запросы{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Мои запросы</h2>
+    <a href="{% url 'create_request' %}" class="btn btn-primary">Новый запрос</a>
+</div>
+
+{% for r in requests_list %}
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h3 class="h5 mb-2">{{ r.subject }}</h3>
+                <span class="badge bg-primary">{{ r.get_exam_type_display }}</span>
+                <span class="badge bg-secondary">{{ r.get_format_display }}</span>
+                <span class="badge bg-secondary">{{ r.get_time_of_day_display }}</span>
+                {% if r.exam_date < today %}
+                    <span class="badge bg-dark">Экзамен прошёл</span>
+                {% elif r.is_active %}
+                    <span class="badge bg-success">Активен</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Приостановлен</span>
+                {% endif %}
+            </div>
+            <div class="text-muted">{{ r.exam_date|date:"d.m.Y" }}</div>
+        </div>
+
+        {% if r.goal %}<p class="mt-2 mb-0">{{ r.goal|linebreaksbr }}</p>{% endif %}
+
+        <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'edit_request' r.pk %}" class="btn btn-outline-primary btn-sm">Изменить</a>
+            <form method="post" action="{% url 'toggle_request' r.pk %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    {% if r.is_active %}Приостановить{% else %}Возобновить{% endif %}
+                </button>
+            </form>
+            <a href="{% url 'delete_request' r.pk %}" class="btn btn-outline-danger btn-sm"
+               data-confirm-action="{% url 'delete_request' r.pk %}"
+               data-confirm-title="Удалить запрос?"
+               data-confirm-text="{{ r.subject }}, экзамен {{ r.exam_date|date:'d.m.Y' }}. Вместе с ним удалятся связанные заявки на подготовку и назначенные занятия.">Удалить</a>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">У вас пока нет запросов. Создайте первый, чтобы найти партнёра.</div>
+{% endfor %}
+{% endblock %}

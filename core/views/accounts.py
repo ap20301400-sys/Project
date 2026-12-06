@@ -1,8 +1,10 @@
+"""Главная страница, регистрация."""
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
-from .forms import RegisterForm
+from ..forms import RegisterForm
 
 
 def home(request):
@@ -16,7 +18,7 @@ def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()          
+            user = form.save()          # профиль создастся сам, через сигнал
             login(request, user)
             messages.success(request, 'Регистрация прошла успешно. Добро пожаловать!')
             return redirect('home')

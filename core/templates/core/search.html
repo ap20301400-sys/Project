@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Поиск партнёров{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3">Поиск партнёров</h2>
+
+{% if not has_requests %}
+    <div class="alert alert-info">
+        Чтобы искать партнёров, создайте хотя бы один активный запрос с будущей датой экзамена.
+        <a href="{% url 'create_request' %}" class="alert-link">Создать запрос</a>
+    </div>
+{% else %}
+    {% for group in groups %}
+    <h3 class="h5 mt-4">{{ group.subject }}</h3>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" style="table-layout: fixed; min-width: 900px;">
+                <colgroup>
+                    <col style="width: 18%;">
+                    <col style="width: 26%;">
+                    <col style="width: 26%;">
+                    <col style="width: 12%;">
+                    <col style="width: 18%;">
+                </colgroup>
+                <thead class="table-light">
+                    <tr>
+                        <th>Партнёр</th>
+                        <th>Его запрос</th>
+                        <th>Ваш запрос</th>
+                        <th>Совпадение</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in group.rows %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'user_profile' row.other.user_id %}" class="fw-bold text-decoration-none text-dark">
+                                {{ row.other.user.profile.full_name|default:row.other.user.username }}
+                            </a><br>
+                            <span class="text-muted small">
+                                {{ row.other.user.profile.city|default:"город не указан" }}
+                            </span><br>
+                            {% if row.friend_status == 'friends' %}
+                                <span class="badge bg-success">Друзья</span>
+                            {% elif row.friend_status == 'sent' %}
+                                <span class="badge bg-light text-dark border">Заявка в друзья отправлена</span>
+                            {% elif row.friend_status == 'incoming' %}
+                                <a href="{% url 'friends' %}" class="badge bg-warning text-dark text-decoration-none">Хочет дружить: ответить</a>
+                            {% else %}
+                                <form method="post" action="{% url 'send_friend_request' row.other.user_id %}" class="m-0 d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">+ В друзья</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ row.other.get_exam_type_display }}, {{ row.other.exam_date|date:"d.m.Y" }}<br>
+                            <span class="text-muted small">
+                                {{ row.other.get_time_of_day_display }}, {{ row.other.get_format_display }}
+                            </span>
+                            {% if row.other.goal %}<br><span class="small">{{ row.other.goal|truncatechars:80 }}</span>{% endif %}
+                        </td>
+                        <td>
+                            {{ row.mine.get_exam_type_display }}, {{ row.mine.exam_date|date:"d.m.Y" }}<br>
+                            <span class="text-muted small">
+                                {{ row.mine.get_time_of_day_display }}, {{ row.mine.get_format_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge fs-6
+                                {% if row.percent >= 70 %}bg-success
+                                {% elif row.percent >= 40 %}bg-warning text-dark
+                                {% else %}bg-secondary{% endif %}">
+                                {{ row.percent }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if row.request_status == 'pending' %}
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                    Заявка отправлена
+                                </button>
+                            {% elif row.request_status == 'accepted' %}
+                                <a href="{% url 'partner_requests' %}" class="btn btn-success btn-sm w-100">
+                                    ✓ Вы партнёры
+                                </a>
+                            {% elif row.request_status == 'declined' %}
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                    Заявка отклонена
+                                </button>
+                            {% elif row.wants_you %}
+                                <a href="{% url 'partner_requests' %}" class="btn btn-warning btn-sm w-100">
+                                    Хочет заниматься: ответить
+                                </a>
+                            {% else %}
+                                <form method="post" action="{% url 'send_partner_request' row.other.pk %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        Предложить заниматься
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-secondary">
+        Подходящих партнёров пока нет. Загляните позже: новые запросы появляются каждый день.
+    </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

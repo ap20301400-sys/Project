@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление запроса{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h2 class="h5">Удалить запрос?</h2>
+                <p>{{ study_request.subject }}, экзамен {{ study_request.exam_date|date:"d.m.Y" }}.
+                   Вместе с ним удалятся связанные заявки на подготовку.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Да, удалить</button>
+                    <a href="{% url 'my_requests' %}" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
