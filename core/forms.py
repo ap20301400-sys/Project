@@ -55,11 +55,10 @@ class StudyRequestForm(BootstrapMixin, forms.ModelForm):
 class StudySessionForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = StudySession
-        fields = ('topic', 'start_time', 'link')
+        fields = ('topic', 'start_time')
         widgets = {
             'start_time': forms.DateTimeInput(attrs={'type': 'datetime-local'},
                                               format='%Y-%m-%dT%H:%M'),
-            'link': forms.URLInput(attrs={'placeholder': 'https://...'}),
         }
 
     def __init__(self, *args, **kwargs):

@@ -126,8 +126,7 @@ class PartnerRequest(UserLink):
         verbose_name_plural = 'Заявки на подготовку'
         ordering = ['-created_at']
         constraints = [
-            models.UniqueConstraint(
-                fields=['from_user', 'to_user', 'study_request'],
+            models.UniqueConstraint(fields=['from_user', 'to_user', 'study_request'],
                 name='partnerrequest_unique'),
             models.CheckConstraint(
                 condition=~Q(from_user=F('to_user')),
@@ -193,6 +192,14 @@ class StudySession(models.Model):
     def clean(self):
         if self.partner_request_id and self.partner_request.status != 'accepted':
             raise ValidationError('Занятие можно создать только для принятой заявки')
+
+    # Если ссылки ещё нет, создаём встречу в Телемосте
+    def save(self, *args, **kwargs):
+        
+        if not self.link:
+            from .video import create_room
+            self.link = create_room()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.topic} ({self.start_time})'

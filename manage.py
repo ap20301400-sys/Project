@@ -14,6 +14,8 @@ def main():
             "forget to activate a virtual environment?"
         ) from exc
     execute_from_command_line(sys.argv)
+    p  =0
+    p+1222
 
 
 if __name__ == '__main__':
