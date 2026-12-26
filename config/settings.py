@@ -27,7 +27,7 @@ SECRET_KEY = os.environ['SECRET_KEY']
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 
-ALLOWED_HOSTS = ['https://pythonanywhere.com', '127.0.0.1']
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
 
 
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
@@ -36,7 +36,7 @@ USE_HTTPS = os.environ.get('USE_HTTPS', 'False') == 'True'
 TELEMOST_TOKEN = os.environ.get('YANDEX_TELEMOST_TOKEN', '')
 SESSION_COOKIE_SECURE = USE_HTTPS
 CSRF_COOKIE_SECURE = USE_HTTPS
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
 
 
 
