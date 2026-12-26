@@ -16,7 +16,6 @@ load_dotenv(BASE_DIR / '.env')
 
 
 def env_list(name):
-    """Список из переменной окружения: 'a, b, c' -> ['a', 'b', 'c']."""
     return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
 
 
@@ -81,8 +80,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# ---------- База данных ----------
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# База данных
+
 
 DATABASES = {
     'default': {
@@ -92,8 +91,8 @@ DATABASES = {
 }
 
 
-# ---------- Пароли ----------
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+# Пароли
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -103,8 +102,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# ---------- Язык и время ----------
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
+# Язык и время
 
 LANGUAGE_CODE = 'ru'
 
@@ -115,14 +113,13 @@ USE_I18N = True
 USE_TZ = True
 
 
-# ---------- Статические файлы (CSS, JavaScript, картинки) ----------
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
+#Статические файлы
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
-# ---------- Прочее ----------
+#Прочее
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
